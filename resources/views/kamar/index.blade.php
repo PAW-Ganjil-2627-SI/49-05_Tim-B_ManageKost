@@ -1,22 +1,17 @@
 @extends('layouts.app')
 
 @section('title', 'Master Kamar')
+@section('subtitle', 'Pengelolaan tipe kamar, ukuran ruangan, harga sewa dasar, dan fasilitas kamar')
 
 @section('page-actions')
-    <a href="{{ route('kamar.create') }}" class="btn btn-primary">
+    <a href="{{ route('kamar.create') }}" class="btn btn-primary btn-sm">
         + Tambah Kamar
     </a>
 @endsection
 
 @section('content')
 
-    @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    <div class="card mt-3">
+    <div class="card">
         <div class="card-header">
         <h5 class="fw-bold mb-1">Data Master Kamar</h5>
         <p class="text-muted mb-0 small">Daftar tipe dan spesifikasi kamar kos</p>
@@ -53,18 +48,20 @@
                                         Edit
                                     </a>
 
-                                    <form action="{{ route('kamar.destroy', $item->{'No'}) }}"
-                                          method="POST"
-                                          class="d-inline">
-                                        @csrf
-                                        @method('DELETE')
+                                    @if (Auth::user()->hasRole('admin'))
+                                        <form action="{{ route('kamar.destroy', $item->{'No'}) }}"
+                                              method="POST"
+                                              class="d-inline">
+                                            @csrf
+                                            @method('DELETE')
 
-                                        <button type="submit"
-                                                class="btn btn-danger btn-sm"
-                                                onclick="return confirm('Yakin ingin menghapus kamar ini?')">
-                                            Hapus
-                                        </button>
-                                    </form>
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('Yakin ingin menghapus kamar ini?')">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
