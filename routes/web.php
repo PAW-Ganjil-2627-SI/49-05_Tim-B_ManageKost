@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\InventarisController;
-
+use App\Http\Controllers\EksternalDataController;
 
 Route::get('/tes-koneksi', function () {
     try{
@@ -42,3 +42,4 @@ Route::get('/inventaris/daftar', function () {
 
 
 Route::resource('inventaris', InventarisController::class);
+Route::get('/eksternal-data', [EksternalDataController::class, 'index']);
