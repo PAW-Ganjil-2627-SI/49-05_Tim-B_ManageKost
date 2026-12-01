@@ -1,7 +1,8 @@
-sider<?php
+<?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HousekeeperController;
+use App\Http\Controllers\CuacaController;
 
 Route::redirect('/', '/login');
 
@@ -24,6 +25,7 @@ Route::view('/kamar', 'modules.kamar.index')->name('kamar.index');
 Route::view('/penghuni', 'modules.penghuni.index')->name('penghuni.index');
 
 // INDIVIDU C — HOUSEKEEPER / STAFF
+Route::get('/cuaca', [CuacaController::class, 'index']);
 Route::resource('housekeeper', HousekeeperController::class);
 
 // INDIVIDU D — INVENTARIS ASET KOS
