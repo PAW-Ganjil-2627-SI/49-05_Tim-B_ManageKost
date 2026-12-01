@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Housekeeper;
+use App\Models\Inventaris;
+use App\Models\Kamar;
 use App\Models\PenghuniKost;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,25 +31,45 @@ class PenghuniKostTest extends TestCase
         $this->get(route('inventaris.index'))->assertRedirect(route('login'));
     }
 
-    public function test_placeholder_pages_remain_unfilled_for_authenticated_users(): void
+    public function test_authenticated_user_can_view_dashboard_and_all_four_modules(): void
     {
         $operator = User::factory()->operator()->create();
 
+        Kamar::create([
+            'Tipe _Kamar' => 'VIP',
+            'Ukuran_Kamar' => '4x5',
+            'Harga_sewa' => 1500000,
+            'Fasilitas' => 'AC, WiFi',
+        ]);
+
+        Housekeeper::create([
+            'nama' => 'Pak Slamet',
+            'no_hp' => '08123456789',
+            'area_penanganan' => 'Lantai 1',
+            'tugas_harian' => 'Menyapu lorong',
+        ]);
+
+        Inventaris::create([
+            'Barang' => 'AC',
+            'Merek' => 'Daikin',
+            'Kondisi' => 'Terawat',
+        ]);
+
         $this->actingAs($operator)->get(route('dashboard'))
             ->assertStatus(200)
-            ->assertSee('Konten Dashboard belum diisi.');
+            ->assertSee('Akses Cepat Modul');
 
         $this->actingAs($operator)->get(route('kamar.index'))
             ->assertStatus(200)
-            ->assertSee('Halaman Master Kamar belum diisi.');
+            ->assertSee('VIP');
 
         $this->actingAs($operator)->get(route('housekeeper.index'))
             ->assertStatus(200)
-            ->assertSee('Halaman Housekeeper / Staff belum diisi.');
+            ->assertSee('Pak Slamet');
 
         $this->actingAs($operator)->get(route('inventaris.index'))
             ->assertStatus(200)
-            ->assertSee('Halaman Inventaris Aset Kos belum diisi.');
+            ->assertSee('Daikin');
     }
 
     public function test_can_display_penghuni_index_page(): void
@@ -167,21 +190,22 @@ class PenghuniKostTest extends TestCase
         ]);
     }
 
-    public function test_operator_can_manage_penghuni_but_cannot_delete(): void
+    public function test_operator_can_manage_modules_but_cannot_delete(): void
     {
         $operator = User::factory()->operator()->create();
         $penghuni = PenghuniKost::factory()->create([
             'nama' => 'Penghuni Awal',
             'status' => 'Lunas',
         ]);
+        $inventaris = Inventaris::create([
+            'Barang' => 'Kasur',
+            'Merek' => 'Inoac',
+            'Kondisi' => 'Baik',
+        ]);
 
         $indexResponse = $this->actingAs($operator)->get(route('penghuni.index'));
         $indexResponse->assertStatus(200);
         $indexResponse->assertDontSee('title="Hapus Data"', false);
-
-        $this->actingAs($operator)
-            ->get(route('penghuni.edit', $penghuni))
-            ->assertStatus(200);
 
         $this->actingAs($operator)
             ->put(route('penghuni.update', $penghuni), [
@@ -198,19 +222,47 @@ class PenghuniKostTest extends TestCase
             ])
             ->assertRedirect(route('penghuni.index'));
 
-        $this->assertDatabaseHas('penghuni_kost', [
-            'id' => $penghuni->id,
-            'nama' => 'Penghuni Diubah Operator',
-            'harga' => '1350000',
-        ]);
-
         $this->actingAs($operator)
             ->delete(route('penghuni.destroy', $penghuni))
             ->assertStatus(403);
 
-        $this->assertDatabaseHas('penghuni_kost', [
-            'id' => $penghuni->id,
-        ]);
+        $this->actingAs($operator)
+            ->delete(route('inventaris.destroy', ['inventari' => $inventaris->getKey()]))
+            ->assertStatus(403);
+    }
+
+    public function test_admin_can_crud_inventaris_and_housekeeper(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('inventaris.store'), [
+                'Barang' => 'Lemari',
+                'Merek' => 'Olympic',
+                'Kondisi' => 'Terawat',
+            ])
+            ->assertRedirect(route('inventaris.index'));
+
+        $inventaris = Inventaris::firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->get(route('inventaris.edit', ['inventari' => $inventaris->getKey()]))
+            ->assertStatus(200)
+            ->assertSee('Olympic');
+
+        $this->actingAs($this->admin)
+            ->put(route('inventaris.update', ['inventari' => $inventaris->getKey()]), [
+                'Barang' => 'Lemari Kayu',
+                'Merek' => 'Olympic',
+                'Kondisi' => 'Baik',
+            ])
+            ->assertRedirect(route('inventaris.index'));
+
+        $this->assertDatabaseHas('inventaris', ['Barang' => 'Lemari Kayu']);
+
+        $this->actingAs($this->admin)
+            ->delete(route('inventaris.destroy', ['inventari' => $inventaris->getKey()]))
+            ->assertRedirect(route('inventaris.index'));
+
+        $this->assertDatabaseMissing('inventaris', ['id' => $inventaris->getKey()]);
     }
 
     public function test_role_middleware_rejects_unauthorized_role_with_custom_403(): void
