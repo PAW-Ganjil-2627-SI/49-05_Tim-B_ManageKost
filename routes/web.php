@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\KamarController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\WilayahController;
 
 // Halaman yang hanya bisa diakses setelah login
 Route::middleware('auth')->group(function () {
@@ -24,11 +25,14 @@ Route::middleware('auth')->group(function () {
     Route::delete('/kamar/{id}', [KamarController::class, 'destroy'])
         ->name('kamar.destroy');
 
+    Route::get('/wilayah', [WilayahController::class, 'index'])
+        ->name('wilayah.index');
+
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 });
 
-// Halaman login tetap bisa dibuka tanpa login
+// Halaman login
 Route::get('/login', [AuthController::class, 'showLogin'])
     ->name('login');
 

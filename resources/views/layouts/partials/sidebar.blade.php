@@ -1,4 +1,3 @@
-
 <a href="{{ route('kamar.index') }}" class="sidebar-brand">
     <span class="brand-mark">K</span>
     <div>
@@ -11,10 +10,19 @@
     <div class="sidebar-section-label">MENU UTAMA</div>
 
     <nav class="sidebar-nav">
-        <a href="{{ route('kamar.index') }}" class="sidebar-link active">
+        <a href="{{ route('kamar.index') }}"
+            class="sidebar-link {{ request()->routeIs('kamar.*') ? 'active' : '' }}">
             <span>
                 <i class="bi bi-house-door me-2"></i>
                 Master Kamar
+            </span>
+        </a>
+
+        <a href="{{ route('wilayah.index') }}"
+            class="sidebar-link {{ request()->routeIs('wilayah.*') ? 'active' : '' }}">
+            <span>
+                <i class="bi bi-geo-alt me-2"></i>
+                Data Wilayah
             </span>
         </a>
     </nav>
