@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Inventaris Aset')
+@section('subtitle', 'Pengelolaan master barang inventaris (AC, Kasur, Lemari, TV), merek, dan kondisi fisik')
 
 @section('page-actions')
     <a href="{{ route('inventaris.create') }}" class="btn btn-primary btn-sm">+ Tambah Aset</a>
@@ -27,12 +28,14 @@
                         <td>{{ $item->Kondisi }}</td>
                         <td class="text-end text-nowrap">
                             <a href="{{ route('inventaris.edit', ['inventari' => $item->getKey()]) }}" class="btn btn-sm btn-secondary">Edit</a>
-                            <form action="{{ route('inventaris.destroy', ['inventari' => $item->getKey()]) }}" method="POST" class="d-inline"
-                                onsubmit="return confirm('Yakin hapus data ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                            </form>
+                            @if (Auth::user()->hasRole('admin'))
+                                <form action="{{ route('inventaris.destroy', ['inventari' => $item->getKey()]) }}" method="POST" class="d-inline"
+                                    onsubmit="return confirm('Yakin hapus data ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                                </form>
+                            @endif
                         </td>
                     </tr>
                 @empty

@@ -3,62 +3,65 @@
 namespace App\Http\Controllers;
 
 use App\Models\Inventaris;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class InventarisController extends Controller
 {
-    public function index()
+    public function index(): View
     {
-        $inventaris = Inventaris::latest()->paginate(10);
+        $inventaris = Inventaris::orderByDesc('id')->get();
 
         return view('modules.inventaris.index', compact('inventaris'));
     }
 
-    public function create()
+    public function create(): View
     {
         return view('modules.inventaris.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'Barang' => 'required|string|max:100',
-            'Merek' => 'required|string|max:100',
-            'Kondisi' => 'required|string|max:100',
-        ]);
+        Inventaris::create($this->validatedData($request));
 
-        Inventaris::create($validated);
-
-        return redirect()->route('inventaris.index')
+        return redirect()
+            ->route('inventaris.index')
             ->with('success', 'Data inventaris berhasil ditambahkan.');
     }
 
-    public function edit(Inventaris $inventari)
-{
-    return view('modules.inventaris.edit', [
-        'inventaris' => $inventari,
-    ]);
-}
-
-    public function update(Request $request, Inventaris $inventari)
+    public function edit(Inventaris $inventari): View
     {
-        $validated = $request->validate([
+        return view('modules.inventaris.edit', ['inventaris' => $inventari]);
+    }
+
+    public function update(Request $request, Inventaris $inventari): RedirectResponse
+    {
+        $inventari->update($this->validatedData($request));
+
+        return redirect()
+            ->route('inventaris.index')
+            ->with('success', 'Data inventaris berhasil diperbarui.');
+    }
+
+    public function destroy(Inventaris $inventari): RedirectResponse
+    {
+        $inventari->delete();
+
+        return redirect()
+            ->route('inventaris.index')
+            ->with('success', 'Data inventaris berhasil dihapus.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatedData(Request $request): array
+    {
+        return $request->validate([
             'Barang' => 'required|string|max:100',
             'Merek' => 'required|string|max:100',
             'Kondisi' => 'required|string|max:100',
         ]);
-
-        $inventari->update($validated);
-
-        return redirect()->route('inventaris.index')
-            ->with('success', 'Data inventaris berhasil diperbarui.');
-    }
-
-    public function destroy(Inventaris $inventari)
-    {
-        $inventari->delete();
-
-        return redirect()->route('inventaris.index')
-            ->with('success', 'Data inventaris berhasil dihapus.');
     }
 }

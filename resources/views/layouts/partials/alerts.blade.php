@@ -1,4 +1,3 @@
-{{-- Flash Alert Otomatis (siap dipakai ketika Controller sudah mengirim session('success') / session('error')) --}}
 @if (session('success'))
     <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert">
         <i class="bi bi-check-circle-fill fs-5"></i>
@@ -15,7 +14,7 @@
     </div>
 @endif
 
-@if ($errors->any())
+@if (isset($errors) && $errors->any())
     <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
         <div class="fw-bold mb-1">
             <i class="bi bi-exclamation-circle-fill me-1"></i>

@@ -1,96 +1,114 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Inventaris Aset KosManage</title>
-    <style>
-        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-            padding: 20px;
-        }
-        .page-title {
-            color: #ffffff;
-            font-size: 1.75rem;
-            font-weight: 700;
-            margin-bottom: 18px;
-            text-align: center;
-        }
-        .login-card {
-            width: 100%;
-            max-width: 390px;
-            background: #ffffff;
-            border-radius: 12px;
-            padding: 26px;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
-        }
-        .form-group { margin-bottom: 16px; }
-        label {
-            display: block;
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: #1e293b;
-            margin-bottom: 6px;
-        }
-        input, select {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            color: #0f172a;
-            background: #ffffff;
-        }
-        input:focus, select:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-        }
-        .btn-submit {
-            width: 100%;
-            padding: 11px 16px;
-            border: none;
-            border-radius: 8px;
-            background: #2563eb;
-            color: #ffffff;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .btn-submit:hover { background: #1d4ed8; }
-    </style>
-</head>
-<body>
-    <h1 class="page-title">Inventaris Aset Kos</h1>
+@extends('layouts.guest')
 
-    <div class="login-card">
-        <form action="/login" method="POST">
-            @csrf
+@section('title', 'Masuk')
 
-            <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" id="username" name="username" value="{{ old('username') }}" required autofocus>
+@section('content')
+<div class="card">
+    <div class="row g-0">
+        <div class="col-lg-5 login-brand-panel p-4 p-lg-5 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <span class="bg-white border border-2 border-dark rounded-2 d-inline-flex align-items-center justify-content-center fw-bold"
+                          style="width: 42px; height: 42px; box-shadow: 2px 2px 0 #18181B;">
+                        KM
+                    </span>
+                    <div>
+                        <div class="fw-bold lh-sm">KosManage</div>
+                        <div class="small" style="opacity: 0.8;">Manajemen Kos &amp; Properti</div>
+                    </div>
+                </div>
+
+                <h1 class="h3 fw-bold mb-3">Sistem Manajemen Kos &amp; Properti</h1>
+                <p class="mb-4" style="font-size: 0.92rem;">
+                    Panel operasional terpadu untuk mengelola kamar, data penghuni, jadwal kebersihan staff, serta inventaris aset properti.
+                </p>
             </div>
 
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" required>
+            <div class="bg-white border border-2 border-dark rounded-2 p-3" style="box-shadow: 2px 2px 0 #18181B;">
+                <div class="fw-bold small text-uppercase mb-2" style="letter-spacing: 0.05em;">Layanan Pengelolaan</div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge text-bg-light">Master Kamar</span>
+                    <span class="badge text-bg-light">Data Penghuni</span>
+                    <span class="badge text-bg-light">Housekeeper</span>
+                    <span class="badge text-bg-light">Inventaris Aset</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 p-4 p-lg-5 bg-white d-flex flex-column justify-content-center">
+            <div class="mb-4">
+                <h2 class="h4 fw-bold mb-1">Selamat Datang Kembali</h2>
+                <p class="text-muted small mb-0">Silakan masuk menggunakan akun pengelola atau staff kos.</p>
             </div>
 
-            <div class="form-group">
-                <label for="role">Role</label>
-                <input type="text" id="role" name="role" value="{{ old('role') }}" placeholder="admin">
+            @include('layouts.partials.alerts')
+
+            <div class="alert alert-info small py-2 mb-3">
+                <div class="fw-bold mb-1"><i class="bi bi-info-circle me-1"></i> Akun Demo (Password: <code>password123</code>)</div>
+                <div>Admin: <code>admin@kosmanage.id</code> &middot; Operator: <code>operator@kosmanage.id</code></div>
             </div>
 
-            <button type="submit" class="btn-submit">Lanjut</button>
-        </form>
+            <form action="{{ route('login.post') }}" method="POST" novalidate>
+                @csrf
+
+                <div class="mb-3">
+                    <label for="loginEmail" class="form-label">Email</label>
+                    <input type="email"
+                           id="loginEmail"
+                           name="email"
+                           value="{{ old('email') }}"
+                           class="form-control @error('email') is-invalid @enderror"
+                           placeholder="nama@kosmanage.id"
+                           required
+                           autofocus>
+                    @error('email')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label for="loginPassword" class="form-label mb-0">Kata Sandi</label>
+                    </div>
+                    <div class="input-group">
+                        <input type="password"
+                               id="loginPassword"
+                               name="password"
+                               class="form-control @error('password') is-invalid @enderror"
+                               placeholder="Masukkan kata sandi"
+                               required>
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-toggle-password="#loginPassword"
+                                aria-label="Tampilkan atau sembunyikan kata sandi">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    @error('password')
+                        <div class="text-danger small mt-1">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="remember" id="rememberMe" value="1">
+                        <label class="form-check-label small" for="rememberMe">
+                            Ingat saya di perangkat ini
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    <span>Masuk ke Sistem</span>
+                </button>
+            </form>
+
+            <div class="mt-4 pt-3 border-top border-2 border-dark text-center small">
+                Belum punya akun?
+                <a href="{{ route('register') }}" class="fw-bold text-decoration-underline">Daftar Akun Baru</a>
+            </div>
+        </div>
     </div>
-</body>
-</html>
+</div>
+@endsection
