@@ -21,6 +21,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 });
 
+Route::get('/api/kos-data', function () {
+    return response()->json(\App\Models\User::select('id', 'name', 'email', 'role')->get());
+    });
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
