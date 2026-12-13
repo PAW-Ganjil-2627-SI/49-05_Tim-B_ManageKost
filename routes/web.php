@@ -5,6 +5,7 @@ use App\Http\Controllers\HousekeeperController;
 use App\Http\Controllers\InventarisController;
 use App\Http\Controllers\KamarController;
 use App\Http\Controllers\PenghuniKostController;
+use App\Http\Controllers\WilayahController;
 use App\Models\Housekeeper;
 use App\Models\Inventaris;
 use App\Models\Kamar;
@@ -19,6 +20,9 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+    Route::get('/wilayah', [WilayahController::class, 'index']);
+
+    Route::get('/api/penghuniKostData', function () { return PenghuniKost::all(); });
 });
 
 Route::middleware('auth')->group(function () {
@@ -57,4 +61,4 @@ Route::middleware('auth')->group(function () {
         Route::delete('/housekeeper/{housekeeper}', [HousekeeperController::class, 'destroy'])->name('housekeeper.destroy');
         Route::delete('/inventaris/{inventari}', [InventarisController::class, 'destroy'])->name('inventaris.destroy');
     });
-    });
+});
