@@ -57,4 +57,9 @@ Route::middleware('auth')->group(function () {
         Route::delete('/housekeeper/{housekeeper}', [HousekeeperController::class, 'destroy'])->name('housekeeper.destroy');
         Route::delete('/inventaris/{inventari}', [InventarisController::class, 'destroy'])->name('inventaris.destroy');
     });
-    });
+});
+
+// Endpoint API untuk praktikum deployment
+Route::get('/api/housekeepers', function () {
+    return Housekeeper::all();
+});
